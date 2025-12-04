@@ -28,6 +28,9 @@ export default function AdminSidebar() {
      { href: '/admin/bulk-operations', label: 'Bulk Operations', icon: '⚡' },     // merged from new code
     { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
+    { href: '/admin/cms', label: 'Content Management', icon: '📝' },
+  { href: '/admin/automation', label: 'Automation', icon: '🤖' },
+    { href: '/admin/documents', label: 'Documents', icon: '📄' },
   ];
 
   return (

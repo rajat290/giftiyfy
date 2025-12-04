@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Package, Calendar, IndianRupee } from 'lucide-react'
+import { Package, Calendar, IndianRupee, Download } from 'lucide-react'
 import Button from '../../../src/components/ui/Button'
 
 interface Order {
@@ -51,6 +51,31 @@ export default function OrdersPage() {
       case 'preparing': return 'bg-yellow-100 text-yellow-800'
       case 'out_for_delivery': return 'bg-purple-100 text-purple-800'
       default: return 'bg-gray-100 text-gray-800'
+    }
+  }
+
+  const downloadInvoice = async (orderId: string) => {
+    try {
+      const response = await fetch(`/api/orders/${orderId}/invoice`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      })
+      if (!response.ok) {
+        throw new Error('Failed to download invoice')
+      }
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `invoice-${orderId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+    } catch (error) {
+      console.error('Error downloading invoice:', error)
+      alert('Failed to download invoice. Please try again.')
     }
   }
 
@@ -125,12 +150,21 @@ export default function OrdersPage() {
                   )}
                 </div>
 
-                <Link 
-                  href={`/account/orders/${order._id}`}
-                  className="text-primary-600 hover:text-primary-700 font-medium text-sm"
-                >
-                  View Details
-                </Link>
+                <div className="flex items-center space-x-4">
+                  <button
+                    onClick={() => downloadInvoice(order._id)}
+                    className="text-blue-600 hover:text-blue-900 text-sm flex items-center"
+                  >
+                    <Download size={14} className="mr-1" />
+                    Invoice
+                  </button>
+                  <Link
+                    href={`/account/orders/${order._id}`}
+                    className="text-primary-600 hover:text-primary-700 font-medium text-sm"
+                  >
+                    View Details
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
